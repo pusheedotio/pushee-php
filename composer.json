@@ -1,0 +1,68 @@
+{
+    "name": "pushee/pushee-php",
+    "description": "PHP client for the Pushee REST API: push notifications, segments, subscribers, webhooks and more.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "pushee",
+        "push",
+        "notifications",
+        "apns",
+        "fcm",
+        "onesignal",
+        "psr-18"
+    ],
+    "homepage": "https://pushee.io/docs/sdk-php",
+    "authors": [
+        {
+            "name": "Pixel & Process UG (haftungsbeschränkt)",
+            "email": "info@pixelandprocess.de",
+            "homepage": "https://pushee.io"
+        }
+    ],
+    "support": {
+        "docs": "https://pushee.io/docs/sdk-php",
+        "issues": "https://github.com/pusheedotio/pushee-php/issues",
+        "source": "https://github.com/pusheedotio/pushee-php"
+    },
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "php-http/discovery": "^1.19",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^7.8",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5 || ^12.0",
+        "symfony/http-client": "^7.0 || ^8.0"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "A PSR-18 client; used automatically (with the configured timeout) when installed.",
+        "symfony/http-client": "A PSR-18 client; used automatically (with the configured timeout) when installed."
+    },
+    "autoload": {
+        "psr-4": {
+            "Pushee\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Pushee\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

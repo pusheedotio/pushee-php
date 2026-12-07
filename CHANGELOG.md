@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to `pushee/pushee-php` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [semantic versioning](https://semver.org/).
+
+## [1.0.0]
+
+### Added
+
+- `Pushee\Pushee` client for the REST API (`/api/v1`) on any PSR-18 client: key from arguments or `PUSHEE_API_KEY`, timeout for the default Guzzle or Symfony client.
+- Resources: `notifications` (incl. A/B `pickWinner`), `templates`, `segments`, `subscribers`, `users` (aliases, export, erasure), `events`, `webhooks`, `imports`, `ping`, `sms` (+ `sms->subscribers`), `emails`, `emailContacts`, `journeys`, `liveActivities`.
+- Automatic retries for 429 (honouring `Retry-After`) and, for requests that are safe to repeat, 5xx and network errors.
+- Automatic `Idempotency-Key` for `notifications->create`, `emails->create` and `liveActivities->start/update/end`.
+- Cursor pagination with `Page` and `autoPaging()`.
+- Typed exceptions (`AuthenticationException`, `MissingScopeException` with `requiredScope` for keys without the operation's scope, `QuotaExceededException`, `ValidationException`, `RateLimitException`, ...).
+- `Webhook::verify()`, `Webhook::constructEvent()`, `Webhook::sign()` and `Identity::hash()`.
