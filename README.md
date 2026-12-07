@@ -1,5 +1,7 @@
 # Pushee PHP SDK
 
+[![CI](https://github.com/pusheedotio/pushee-php/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pusheedotio/pushee-php/actions/workflows/ci.yml)
+
 `pushee/pushee-php` calls the [Pushee](https://pushee.io) REST API from your PHP server: send push notifications, SMS and email, manage subscribers, segments, templates and webhooks, and verify the webhooks Pushee sends you. It works with any PSR-18 HTTP client and needs PHP 8.2 or newer.
 
 Using Laravel? Install [`pushee/laravel`](https://pushee.io/docs/laravel) instead: it brings this SDK plus a notification channel, a facade and a webhook route.
