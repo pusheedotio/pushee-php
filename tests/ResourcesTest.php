@@ -144,6 +144,13 @@ final class ResourcesTest extends TestCase
         $this->assertSame([['id' => '01W']], $client->webhooks->list());
     }
 
+    public function test_segment_list_with_meta_keeps_truncated(): void
+    {
+        $client = (new MockClient)->push(200, ['data' => [['id' => '01S']], 'truncated' => true])->client();
+
+        $this->assertSame(['data' => [['id' => '01S']], 'truncated' => true], $client->segments->listWithMeta());
+    }
+
     public function test_pages_walk_every_cursor(): void
     {
         $mock = (new MockClient)

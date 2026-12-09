@@ -2,6 +2,16 @@
 
 All notable changes to `pushee/pushee-php` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [semantic versioning](https://semver.org/).
 
+## [1.1.0]
+
+### Added
+
+- `segments()->listWithMeta()` returns `['data' => …, 'truncated' => bool]`, so callers can see when the segment list was cut off.
+
+### Fixed
+
+- `imports()->create()` documents `platform` and `app_identifier` as optional.
+
 ## [1.0.0]
 
 ### Added

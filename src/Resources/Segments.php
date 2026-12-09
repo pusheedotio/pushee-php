@@ -14,7 +14,22 @@ final class Segments extends Resource
      */
     public function list(): array
     {
-        return array_values($this->fetch('segments')['data'] ?? []);
+        return $this->listWithMeta()['data'];
+    }
+
+    /**
+     * Like `list()`, plus `truncated`: the API returns at most 500 segments.
+     *
+     * @return array{data: list<array<string, mixed>>, truncated: bool}
+     */
+    public function listWithMeta(): array
+    {
+        $response = $this->fetch('segments');
+
+        return [
+            'data' => array_values($response['data'] ?? []),
+            'truncated' => (bool) ($response['truncated'] ?? false),
+        ];
     }
 
     /**

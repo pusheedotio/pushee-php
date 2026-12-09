@@ -12,7 +12,7 @@ final class Imports extends Resource
     /**
      * Starts an import of a OneSignal CSV export (at most 5 MiB as a string).
      *
-     * @param  array{platform: string, app_identifier: string, csv: string, file_name?: string|null}  $params
+     * @param  array{platform?: string, app_identifier?: string, csv: string, file_name?: string|null}  $params
      * @return array<string, mixed> the import
      */
     public function create(array $params): array
