@@ -2,6 +2,12 @@
 
 All notable changes to `pushee/pushee-php` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [semantic versioning](https://semver.org/).
 
+## [1.1.1]
+
+### Changed
+
+- Tested with Guzzle 8 (the default HTTP client is created with the same options when Guzzle 7 or 8 is installed) and PHPUnit 13. No API change.
+
 ## [1.1.0]
 
 ### Added
