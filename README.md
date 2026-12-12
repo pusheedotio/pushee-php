@@ -63,27 +63,49 @@ $pushee->notifications->create([
 $pushee->notifications->get($id);
 $pushee->notifications->cancel($id);
 $pushee->notifications->pickWinner($id, 'B'); // A/B test in winner mode; null sends the leader
+$pushee->notifications->retryFailed($id);     // send the failed deliveries again
+```
+
+### With an image
+
+Upload the image first and use its URL as `image_url`. `upload()` takes the file contents or a base64 string (a `data:image/...;base64,` prefix is fine); JPEG, PNG, GIF or WebP up to 5 MiB.
+
+```php
+$url = $pushee->media->upload(file_get_contents('hero.png')); // or ->uploadFile('hero.png')
+
+$pushee->notifications->create([
+    'title' => 'New arrivals',
+    'image_url' => $url,
+    'segment_id' => '01JSEGMENT...',
+]);
 ```
 
 ## Every resource
 
 | Resource | Methods |
 | --- | --- |
-| `notifications` | `create`, `list`, `get`, `cancel`, `pickWinner` |
+| `notifications` | `create`, `list`, `get`, `cancel`, `pickWinner`, `retryFailed` |
+| `media` | `upload`, `uploadFile` (both return the image URL) |
+| `recurrences` | `list`, `create`, `get`, `update`, `delete`, `pause`, `resume` |
+| `inAppMessages` | `list`, `create`, `get`, `update`, `delete` |
+| `inbox` | `list`, `get`, `update`, `delete` |
 | `templates` | `list`, `create`, `get`, `update`, `delete` |
 | `segments` | `list`, `create`, `get`, `update`, `delete` |
 | `subscribers` | `list`, `get`, `delete`, `updateTags`, `setExternalId`, `lookup` |
-| `users` | `get`, `updateAliases`, `export`, `erase`, `erasure` |
+| `users` | `get`, `updateAliases`, `export`, `erase`, `erasure`, `merge`, `consent` |
+| `subscriberOperations` | `start`, `get` |
+| `attributes` | `list`, `create`, `get`, `update`, `delete` |
 | `events` | `record` |
 | `webhooks` | `list`, `create`, `get`, `update`, `delete`, `rotateSecret`, `test` |
 | `imports` | `create`, `get`, `errors` (the CSV report as a string) |
 | `sms` | `create`, `get`, `messages`, `cancel`; `sms->subscribers`: `list`, `create`, `get`, `update`, `delete`, `updateTags`, `setExternalId` |
+| `whatsapp` | `create`, `get`, `templates`; `whatsapp->subscribers`: `list`, `create`, `get`, `delete`, `optOut` |
 | `emails` | `create`, `list`, `get`, `cancel` |
 | `emailContacts` | `list`, `create`, `get`, `update`, `delete` |
 | `journeys` | `list`, `get`, `stats`, `enroll`, `exit` |
 | `liveActivities` | `get`, `getUpdate`, `start`, `update`, `end` |
 
-Responses are the decoded JSON as arrays, exactly as the [REST API reference](https://pushee.io/docs/rest-api) describes them. The SMS, email and Live Activity endpoints wrap one object in `{"data": {...}}`; the SDK returns the object itself.
+Responses are the decoded JSON as arrays, exactly as the [REST API reference](https://pushee.io/docs/rest-api) describes them. The SMS, WhatsApp, email and Live Activity endpoints wrap one object in `{"data": {...}}`; the SDK returns the object itself.
 
 ```php
 $pushee->subscribers->updateTags($subscriberId, ['plan' => 'pro', 'trial' => null]); // null removes a tag
@@ -97,11 +119,29 @@ $pushee->events->record([
 $pushee->users->updateAliases('user-42', ['crm_id' => 'C-1009']);
 $erasure = $pushee->users->erase('user-42'); // GDPR erasure, runs in the background
 $pushee->users->erasure($erasure['id']);     // poll until status is "completed"
+
+$operation = $pushee->users->merge('guest-7', into: 'user-42'); // runs in the background
+$pushee->subscriberOperations->get($operation['id']);          // poll until status is "completed"
+$pushee->users->consent('user-42', ['channel' => 'email']);
+
+// A recurring notification: Monday to Friday at 09:00 in each subscriber's local time.
+$recurrence = $pushee->recurrences->create([
+    'name' => 'Daily digest',
+    'title' => 'Your daily digest',
+    'segment_id' => '01JSEGMENT...',
+    'schedule' => ['frequency' => 'weekly', 'weekdays' => ['mon', 'tue', 'wed', 'thu', 'fri'], 'time' => '09:00', 'local_time' => true],
+]);
+$pushee->recurrences->pause($recurrence['id']);
+
+$pushee->whatsapp->create([
+    'external_id' => 'user-42',
+    'template' => ['name' => 'order_shipped', 'language' => 'en_US', 'parameters' => ['body' => ['A-1042']]],
+]);
 ```
 
 ## Pagination
 
-Lists with a cursor (notifications, subscribers, journeys, emails, email contacts, SMS subscribers and SMS messages) return a `Pushee\Page`:
+Lists with a cursor (notifications, subscribers, journeys, emails, email contacts, SMS subscribers, SMS messages, WhatsApp subscribers, in-app messages and the inbox) return a `Pushee\Page`:
 
 ```php
 $page = $pushee->notifications->list(['status' => 'sent', 'limit' => 50]);
@@ -115,7 +155,7 @@ foreach ($pushee->subscribers->list(['platform' => 'ios'])->autoPaging() as $sub
 }
 ```
 
-Templates, segments and webhooks are not paged: `list()` returns all of them.
+Templates, segments, webhooks, recurrences and attributes are not paged: `list()` returns all of them.
 
 ## Errors
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Pushee\Resources;
 
 /**
- * Users: everything stored under one external id, and the GDPR export and erasure (docs/api.md, "Users").
+ * Users: everything stored under one external id, and the GDPR export and erasure, merges and the consent history (docs/api.md, "Users").
  */
 final class Users extends Resource
 {
@@ -55,5 +55,29 @@ final class Users extends Resource
     public function erasure(string $id): array
     {
         return $this->fetch(self::path('erasures', $id));
+    }
+
+    /**
+     * Merges the user `$externalId` into `$into` in the background; afterwards `$externalId` no longer
+     * exists. Poll `subscriberOperations->get($result['id'])` until its `status` is `completed`.
+     * Cannot be undone.
+     *
+     * @return array<string, mixed> the subscriber operation (`type` `merge_user`)
+     */
+    public function merge(string $externalId, string $into): array
+    {
+        return $this->send('POST', self::path('users', $externalId, 'merge'), ['into' => $into]);
+    }
+
+    /**
+     * The user's consent history, newest first: `['external_id' => ..., 'data' => [...], 'has_more' => bool]`.
+     * `$params`: `purpose`, `channel` (`push`, `email`, `sms`), `limit` (1 to 500).
+     *
+     * @param  array{purpose?: string, channel?: string, limit?: int}  $params
+     * @return array<string, mixed>
+     */
+    public function consent(string $externalId, array $params = []): array
+    {
+        return $this->fetch(self::path('users', $externalId, 'consent'), $params);
     }
 }

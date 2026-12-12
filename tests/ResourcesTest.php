@@ -90,6 +90,52 @@ final class ResourcesTest extends TestCase
         yield 'liveActivities.start' => [fn (Pushee $p) => $p->liveActivities->start('DeliveryAttributes', ['external_ids' => ['user-42']]), 'POST', $base.'live-activities/DeliveryAttributes/start', ['external_ids' => ['user-42']]];
         yield 'liveActivities.update' => [fn (Pushee $p) => $p->liveActivities->update('order-1042', ['content_state' => ['eta' => 5]]), 'POST', $base.'live-activities/order-1042/update', ['content_state' => ['eta' => 5]]];
         yield 'liveActivities.end' => [fn (Pushee $p) => $p->liveActivities->end('order-1042'), 'POST', $base.'live-activities/order-1042/end', '{}'];
+
+        yield 'notifications.retryFailed' => [fn (Pushee $p) => $p->notifications->retryFailed('01N'), 'POST', $base.'notifications/01N/retry-failed', null];
+        yield 'notifications.list recurrence' => [fn (Pushee $p) => $p->notifications->list(['recurrence_id' => '01R']), 'GET', $base.'notifications?recurrence_id=01R', null];
+
+        yield 'media.upload base64' => [fn (Pushee $p) => $p->media->upload('data:image/png;base64,iVBORw0KGgo='), 'POST', $base.'media', ['data' => 'data:image/png;base64,iVBORw0KGgo=']];
+        yield 'media.upload bytes' => [fn (Pushee $p) => $p->media->upload("\x89PNG\r\n\x1A\n"), 'POST', $base.'media', ['data' => 'iVBORw0KGgo=']];
+
+        yield 'recurrences.list' => [fn (Pushee $p) => $p->recurrences->list(), 'GET', $base.'recurrences', null];
+        yield 'recurrences.create' => [fn (Pushee $p) => $p->recurrences->create(['name' => 'Daily', 'title' => 'Hi', 'all' => true, 'schedule' => ['frequency' => 'daily', 'time' => '09:00']]), 'POST', $base.'recurrences', ['name' => 'Daily', 'title' => 'Hi', 'all' => true, 'schedule' => ['frequency' => 'daily', 'time' => '09:00']]];
+        yield 'recurrences.get' => [fn (Pushee $p) => $p->recurrences->get('01R'), 'GET', $base.'recurrences/01R', null];
+        yield 'recurrences.update' => [fn (Pushee $p) => $p->recurrences->update('01R', ['name' => 'Weekly']), 'PATCH', $base.'recurrences/01R', ['name' => 'Weekly']];
+        yield 'recurrences.delete' => [fn (Pushee $p) => $p->recurrences->delete('01R'), 'DELETE', $base.'recurrences/01R', null];
+        yield 'recurrences.pause' => [fn (Pushee $p) => $p->recurrences->pause('01R'), 'POST', $base.'recurrences/01R/pause', null];
+        yield 'recurrences.resume' => [fn (Pushee $p) => $p->recurrences->resume('01R'), 'POST', $base.'recurrences/01R/resume', null];
+
+        yield 'inAppMessages.list' => [fn (Pushee $p) => $p->inAppMessages->list(['status' => 'active']), 'GET', $base.'in-app-messages?status=active', null];
+        yield 'inAppMessages.create' => [fn (Pushee $p) => $p->inAppMessages->create(['name' => 'Promo', 'content' => ['layout' => 'modal']]), 'POST', $base.'in-app-messages', ['name' => 'Promo', 'content' => ['layout' => 'modal']]];
+        yield 'inAppMessages.get' => [fn (Pushee $p) => $p->inAppMessages->get('01A'), 'GET', $base.'in-app-messages/01A', null];
+        yield 'inAppMessages.update' => [fn (Pushee $p) => $p->inAppMessages->update('01A', ['status' => 'paused']), 'PATCH', $base.'in-app-messages/01A', ['status' => 'paused']];
+        yield 'inAppMessages.delete' => [fn (Pushee $p) => $p->inAppMessages->delete('01A'), 'DELETE', $base.'in-app-messages/01A', null];
+
+        yield 'inbox.list' => [fn (Pushee $p) => $p->inbox->list(['external_id' => 'user/42', 'unread' => true]), 'GET', $base.'inbox?external_id=user%2F42&unread=1', null];
+        yield 'inbox.get' => [fn (Pushee $p) => $p->inbox->get('01B'), 'GET', $base.'inbox/01B', null];
+        yield 'inbox.update' => [fn (Pushee $p) => $p->inbox->update('01B', ['read' => true]), 'PATCH', $base.'inbox/01B', ['read' => true]];
+        yield 'inbox.delete' => [fn (Pushee $p) => $p->inbox->delete('01B'), 'DELETE', $base.'inbox/01B', null];
+
+        yield 'subscriberOperations.start' => [fn (Pushee $p) => $p->subscriberOperations->start(['type' => 'tag', 'key' => 'plan', 'value' => 'pro', 'selection' => ['mode' => 'ids', 'ids' => ['01D']]]), 'POST', $base.'subscriber-operations', ['type' => 'tag', 'key' => 'plan', 'value' => 'pro', 'selection' => ['mode' => 'ids', 'ids' => ['01D']]]];
+        yield 'subscriberOperations.get' => [fn (Pushee $p) => $p->subscriberOperations->get('01O'), 'GET', $base.'subscriber-operations/01O', null];
+
+        yield 'users.merge' => [fn (Pushee $p) => $p->users->merge('user/42', 'user-43'), 'POST', $base.'users/user%2F42/merge', ['into' => 'user-43']];
+        yield 'users.consent' => [fn (Pushee $p) => $p->users->consent('user/42', ['channel' => 'email']), 'GET', $base.'users/user%2F42/consent?channel=email', null];
+
+        yield 'whatsapp.create' => [fn (Pushee $p) => $p->whatsapp->create(['external_id' => 'user-42', 'text' => 'Hi']), 'POST', $base.'whatsapp/messages', ['external_id' => 'user-42', 'text' => 'Hi']];
+        yield 'whatsapp.get' => [fn (Pushee $p) => $p->whatsapp->get('01W'), 'GET', $base.'whatsapp/messages/01W', null];
+        yield 'whatsapp.templates' => [fn (Pushee $p) => $p->whatsapp->templates(['status' => 'APPROVED']), 'GET', $base.'whatsapp/templates?status=APPROVED', null];
+        yield 'whatsapp.subscribers.list' => [fn (Pushee $p) => $p->whatsapp->subscribers->list(['phone' => '+4915112345678']), 'GET', $base.'whatsapp/subscribers?phone=%2B4915112345678', null];
+        yield 'whatsapp.subscribers.create' => [fn (Pushee $p) => $p->whatsapp->subscribers->create(['phone' => '+4915112345678', 'opt_in' => true]), 'POST', $base.'whatsapp/subscribers', ['phone' => '+4915112345678', 'opt_in' => true]];
+        yield 'whatsapp.subscribers.get' => [fn (Pushee $p) => $p->whatsapp->subscribers->get('01P'), 'GET', $base.'whatsapp/subscribers/01P', null];
+        yield 'whatsapp.subscribers.delete' => [fn (Pushee $p) => $p->whatsapp->subscribers->delete('01P'), 'DELETE', $base.'whatsapp/subscribers/01P', null];
+        yield 'whatsapp.subscribers.optOut' => [fn (Pushee $p) => $p->whatsapp->subscribers->optOut('01P'), 'POST', $base.'whatsapp/subscribers/01P/opt-out', null];
+
+        yield 'attributes.list' => [fn (Pushee $p) => $p->attributes->list(), 'GET', $base.'attributes', null];
+        yield 'attributes.create' => [fn (Pushee $p) => $p->attributes->create(['key' => 'age', 'type' => 'number']), 'POST', $base.'attributes', ['key' => 'age', 'type' => 'number']];
+        yield 'attributes.get' => [fn (Pushee $p) => $p->attributes->get('01T'), 'GET', $base.'attributes/01T', null];
+        yield 'attributes.update' => [fn (Pushee $p) => $p->attributes->update('01T', ['description' => null]), 'PATCH', $base.'attributes/01T', ['description' => null]];
+        yield 'attributes.delete' => [fn (Pushee $p) => $p->attributes->delete('01T'), 'DELETE', $base.'attributes/01T', null];
     }
 
     /**
@@ -198,6 +244,32 @@ final class ResourcesTest extends TestCase
         $this->assertSame(['id' => '01M', 'status' => 'queued'], $client->emails->get('01M'));
         // Older endpoints answer the object itself: nothing is unwrapped there.
         $this->assertSame(['data' => ['id' => '01N']], $client->notifications->get('01N'));
+    }
+
+    public function test_media_upload_returns_the_url(): void
+    {
+        $client = (new MockClient)->push(201, ['url' => 'https://pushee.io/media/01P/01F.png'])->client();
+
+        $this->assertSame('https://pushee.io/media/01P/01F.png', $client->media->upload('iVBORw0KGgo='));
+    }
+
+    public function test_a_refused_upload_is_not_retried(): void
+    {
+        $mock = (new MockClient)->push(422, ['message' => 'The file must be an image.', 'errors' => ['data' => ['The file must be an image.']]]);
+
+        try {
+            $mock->client()->media->upload('bm90IGFuIGltYWdl');
+            $this->fail('Expected a ValidationException.');
+        } catch (\Pushee\Exceptions\ValidationException) {
+            $this->assertCount(1, $mock->requests);
+        }
+    }
+
+    public function test_whatsapp_returns_the_object_inside_data(): void
+    {
+        $client = (new MockClient)->push(202, ['data' => ['id' => '01W', 'status' => 'queued']])->client();
+
+        $this->assertSame(['id' => '01W', 'status' => 'queued'], $client->whatsapp->create(['to' => '+4915112345678', 'text' => 'Hi']));
     }
 
     public function test_empty_tags_are_sent_as_an_object(): void

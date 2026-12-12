@@ -10,19 +10,26 @@ use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Pushee\Http\DefaultClient;
 use Pushee\Http\Transport;
+use Pushee\Resources\Attributes;
 use Pushee\Resources\EmailContacts;
 use Pushee\Resources\Emails;
 use Pushee\Resources\Events;
 use Pushee\Resources\Imports;
+use Pushee\Resources\InAppMessages;
+use Pushee\Resources\Inbox;
 use Pushee\Resources\Journeys;
 use Pushee\Resources\LiveActivities;
+use Pushee\Resources\Media;
 use Pushee\Resources\Notifications;
+use Pushee\Resources\Recurrences;
 use Pushee\Resources\Segments;
 use Pushee\Resources\Sms;
+use Pushee\Resources\SubscriberOperations;
 use Pushee\Resources\Subscribers;
 use Pushee\Resources\Templates;
 use Pushee\Resources\Users;
 use Pushee\Resources\Webhooks;
+use Pushee\Resources\WhatsApp;
 
 /**
  * The Pushee REST API client.
@@ -36,7 +43,7 @@ use Pushee\Resources\Webhooks;
  */
 final class Pushee
 {
-    public const VERSION = '1.1.1';
+    public const VERSION = '1.2.0';
 
     private const API_URL = 'https://pushee.io/api/v1';
 
@@ -65,6 +72,20 @@ final class Pushee
     public readonly Journeys $journeys;
 
     public readonly LiveActivities $liveActivities;
+
+    public readonly Media $media;
+
+    public readonly Recurrences $recurrences;
+
+    public readonly InAppMessages $inAppMessages;
+
+    public readonly Inbox $inbox;
+
+    public readonly SubscriberOperations $subscriberOperations;
+
+    public readonly WhatsApp $whatsapp;
+
+    public readonly Attributes $attributes;
 
     private readonly Transport $transport;
 
@@ -117,6 +138,13 @@ final class Pushee
         $this->emailContacts = new EmailContacts($this->transport);
         $this->journeys = new Journeys($this->transport);
         $this->liveActivities = new LiveActivities($this->transport);
+        $this->media = new Media($this->transport);
+        $this->recurrences = new Recurrences($this->transport);
+        $this->inAppMessages = new InAppMessages($this->transport);
+        $this->inbox = new Inbox($this->transport);
+        $this->subscriberOperations = new SubscriberOperations($this->transport);
+        $this->whatsapp = new WhatsApp($this->transport);
+        $this->attributes = new Attributes($this->transport);
     }
 
     /**

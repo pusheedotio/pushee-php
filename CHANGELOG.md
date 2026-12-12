@@ -2,6 +2,20 @@
 
 All notable changes to `pushee/pushee-php` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [semantic versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-12
+
+### Added
+
+- `media->upload()` and `media->uploadFile()`: upload a JPEG, PNG, GIF or WebP image (raw bytes or base64) and get the URL for `image_url`.
+- `notifications->retryFailed()`, and the `recurrence_id` filter on `notifications->list()`.
+- `recurrences`: `list`, `create`, `get`, `update`, `delete`, `pause`, `resume`.
+- `inAppMessages`: `list`, `create`, `get`, `update`, `delete`.
+- `inbox` (Message Center): `list`, `get`, `update`, `delete`.
+- `subscriberOperations`: `start`, `get`.
+- `users->merge()` and `users->consent()`.
+- `whatsapp`: `create`, `get`, `templates`; `whatsapp->subscribers`: `list`, `create`, `get`, `delete`, `optOut`.
+- `attributes`: `list`, `create`, `get`, `update`, `delete`.
+
 ## [1.1.1]
 
 ### Changed

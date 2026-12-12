@@ -30,9 +30,10 @@ final class Notifications extends Resource
     }
 
     /**
-     * Newest first. `$params`: `limit` (1 to 100), `cursor`, `status`.
+     * Newest first. `$params`: `limit` (1 to 100), `cursor`, `status`, `recurrence_id` (the runs of a
+     * recurring notification).
      *
-     * @param  array{limit?: int, cursor?: string, status?: string}  $params
+     * @param  array{limit?: int, cursor?: string, status?: string, recurrence_id?: string}  $params
      */
     public function list(array $params = []): Page
     {
@@ -55,6 +56,17 @@ final class Notifications extends Resource
     public function cancel(string $id): array
     {
         return $this->send('POST', self::path('notifications', $id, 'cancel'));
+    }
+
+    /**
+     * Sends the failed deliveries of a finished notification again. Answers `retried`,
+     * `not_retryable` and the `notification`.
+     *
+     * @return array<string, mixed>
+     */
+    public function retryFailed(string $id): array
+    {
+        return $this->send('POST', self::path('notifications', $id, 'retry-failed'));
     }
 
     /**
